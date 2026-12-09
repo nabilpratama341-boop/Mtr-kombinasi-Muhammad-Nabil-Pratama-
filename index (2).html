@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mario Math Adventure: Kingdom of Combinations</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#2d1b4e,#4a4f9c);color:#fff;font-family:"Trebuchet MS",Verdana,sans-serif;user-select:none;-webkit-user-select:none}
+#game{position:absolute;inset:0}
+#hud{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#1d1b3acc;font-size:13px;z-index:5}
+#hud button{background:#ffcf3f;border:0;border-radius:6px;padding:4px 10px;font-size:16px}
+#rot{display:none;position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:12px;z-index:4;pointer-events:none}
+@media(orientation:portrait){#rot{display:block}}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#140f32e6;padding:10px;z-index:10}
+.ov.on{display:flex}
+.card{background:#2c2760;border:4px solid #ffcf3f;border-radius:8px;box-shadow:0 6px 0 #0007;width:100%;max-width:620px;max-height:100%;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch;user-select:text}
+h1,h2{font-family:"Press Start 2P",monospace;line-height:1.5;margin:0 0 8px;text-align:center;color:#ffcf3f}
+h1{font-size:clamp(15px,4vw,24px)}h2{font-size:clamp(11px,3vw,16px);color:#fff}
+h3{margin:14px 0 4px;color:#7ee0ff}
+p,li,td,th{line-height:1.5;font-size:15px}
+.b{display:block;width:100%;margin:7px 0;padding:12px;border:0;border-bottom:4px solid #b8870f;border-radius:6px;background:#ffcf3f;color:#1d1b3a;font:700 16px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.b:active{transform:translateY(2px)}.b:disabled{background:#6b6790;border-color:#4a476b;color:#ccc}
+.b.s{background:#7ee0ff;border-color:#2e8fb0}.b.ok{background:#4cd964;border-color:#228b3a}.b.x{background:#ff6b5e;border-color:#a8261d}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #6b67a5;padding:6px}
+.bh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.bh img{width:72px;image-rendering:pixelated}
+.qt{font-size:17px;font-weight:700}#fb{margin-top:8px;padding:8px;border-radius:6px;background:#1d1b3a}
+#pad{display:none}
+body.touch #pad{display:block}
+#joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:#ffffff33;border:3px solid #fff8;touch-action:none;z-index:6;display:flex;align-items:center;justify-content:center}
+#knob{width:56px;height:56px;border-radius:50%;background:#ffcf3f;border:3px solid #b8870f}
+#btns{position:fixed;right:16px;bottom:18px;display:flex;gap:12px;align-items:flex-end;z-index:6}
+#btns button{touch-action:none;border-radius:50%;border:3px solid #fff8;background:#e8453cdd;color:#fff;font-weight:700;width:84px;height:84px;font-size:13px}
+#br{background:#2e8fb0dd!important;width:68px!important;height:68px!important}
+</style></head>
+<body>
+<div id="game"></div>
+<div id="hud"><span id="hx"></span><button onclick="pauseG()" aria-label="Jeda">⏸</button></div>
+<div id="rot">Putar HP ke mode landscape agar layar lebih luas</div>
+<div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"><button id="br">LARI</button><button id="bj">LONCAT</button></div></div>
+
+<div class="ov on" id="menu"><div class="card">
+<h1>MARIO MATH ADVENTURE</h1><h2>Kingdom of Combinations</h2>
+<p id="st" style="text-align:center"></p>
+<button class="b" onclick="cont()">▶ Main / Lanjutkan</button>
+<button class="b" onclick="lvls()">Pilih Level</button>
+<button class="b s" onclick="show('mat')">Materi Kombinasi</button>
+<button class="b s" onclick="show('how')">Cara Bermain</button>
+<button class="b s" onclick="resetP()">Reset Progres</button>
+</div></div>
+
+<div class="ov" id="lv"></div>
+
+<div class="ov" id="how"><div class="card"><h2>Cara Bermain</h2>
+<p><b>Tujuan:</b> jelajahi 5 dunia, kumpulkan koin, hindari musuh, lalu kalahkan boss di gerbang kastil dengan menjawab soal kombinasi.</p>
+<ul>
+<li><b>Laptop:</b> ← → atau A D untuk berjalan, <b>Shift</b> untuk berlari, <b>Spasi</b>/↑/W untuk melompat, Esc untuk jeda.</li>
+<li><b>HP:</b> joystick di kiri, tombol LONCAT dan LARI di kanan.</li>
+<li>Injak musuh dari atas untuk mengalahkannya. Disentuh dari samping atau terkena duri = nyawa berkurang. Jatuh ke jurang = nyawa berkurang.</li>
+<li>Sundul blok <b>?</b> dari bawah untuk memunculkan soal. Jawaban benar memberi koin + XP.</li>
+<li>Jawaban salah memunculkan pembahasan. Di pertarungan boss, jawaban salah mengurangi nyawa.</li>
+<li>❤️ menambah nyawa, ⭐ membuat kebal selama 6 detik.</li>
+<li>Progres (level terbuka, koin, XP, skor terbaik) tersimpan otomatis di browser.</li></ul>
+<button class="b" onclick="show('menu')">Kembali</button></div></div>
+
+<div class="ov" id="mat"><div class="card"><h2>Materi Kombinasi</h2>
+<h3>1. Pengertian Kombinasi</h3>
+<p>Kombinasi adalah cara memilih <b>r</b> unsur dari <b>n</b> unsur <b>tanpa memperhatikan urutan</b>. Notasi: C(n,r), nCr, atau ⁿCᵣ, dengan 0 ≤ r ≤ n.</p>
+<h3>2. Faktorial</h3>
+<p>n! = n × (n−1) × (n−2) × … × 2 × 1. Contoh: 5! = 5×4×3×2×1 = 120. Berlaku n! = n × (n−1)!, dan didefinisikan 0! = 1 serta 1! = 1.</p>
+<h3>3. Rumus Kombinasi</h3>
+<p><b>C(n,r) = n! / (r! · (n−r)!)</b></p>
+<p>Contoh: C(5,2) = 5!/(2!·3!) = (5×4)/(2×1) = 10.<br>Sifat: C(n,r) = C(n,n−r); C(n,0) = C(n,n) = 1; C(n,1) = n.</p>
+<h3>4. Permutasi vs Kombinasi</h3>
+<table><tr><th></th><th>Permutasi</th><th>Kombinasi</th></tr>
+<tr><td>Urutan</td><td>Diperhatikan</td><td>Tidak diperhatikan</td></tr>
+<tr><td>Rumus</td><td>P(n,r) = n!/(n−r)!</td><td>C(n,r) = n!/(r!(n−r)!)</td></tr>
+<tr><td>Contoh</td><td>Ketua &amp; wakil dari 5 orang: P(5,2) = 20</td><td>Tim 2 orang dari 5 orang: C(5,2) = 10</td></tr></table>
+<p>Hubungannya: P(n,r) = r! · C(n,r). Dari huruf A, B, C dipilih 2: permutasi ada 6 (AB, BA, AC, CA, BC, CB), kombinasi hanya 3 (AB, AC, BC).</p>
+<h3>5. Menghitung Banyak Kombinasi</h3>
+<p>• Gabungan dua pilihan dikalikan. Memilih 3 putra dari 5 dan 2 putri dari 4: C(5,3) × C(4,2) = 10 × 6 = 60.<br>
+• Jika ada yang wajib terpilih, kurangi n dan r. Memilih 3 dari 7 orang dengan 2 orang tertentu wajib ikut: C(5,1) = 5.</p>
+<h3>6. Dalam Kehidupan Sehari-hari</h3>
+<p>Memilih anggota tim atau panitia, memilih menu makanan, jabat tangan antarorang (C(n,2)), membuat segitiga dari titik-titik, dan memilih soal ujian.</p>
+<button class="b" onclick="show('menu')">Kembali</button></div></div>
+
+<div class="ov" id="quiz"><div class="card" id="qz"></div></div>
+<div class="ov" id="res"></div>
+<div class="ov" id="pause"><div class="card"><h2>Jeda</h2>
+<button class="b" onclick="resumeG()">▶ Lanjutkan</button>
+<button class="b s" onclick="play(R.l)">Ulangi level</button>
+<button class="b s" onclick="toMenu()">Menu utama</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script src="game.js"></script>
+</body></html>
